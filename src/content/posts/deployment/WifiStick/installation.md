@@ -13,10 +13,10 @@ category: deployment::WifiStick
 
 > [!IMPORTANT]
 > 由于 eMudhra CA 证书出现泄露 ([CVE-2026-114406](https://www.cve.org/CVERecord?id=CVE-2026-114406)), 各位用户请尽快更新至 >= 如下版本, 或参考 [CVE 与漏洞修复](#cve-与漏洞修复)
-> 
-> | 项目 | 版本/Commit |
-> | :-: | :- |
-> | Rootfs (刷机包) | <https://aka.lovemilk.top/github/wifi-stick-linux/commit/8823b434a4cec02eacdf45d07ea6566dc16d5df5> |
+>
+> |                     项目                     | 版本/Commit                                                                                                                                                                                        |
+> | :------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+> |               Rootfs (刷机包)                | <https://aka.lovemilk.top/github/wifi-stick-linux/commit/8823b434a4cec02eacdf45d07ea6566dc16d5df5>                                                                                                 |
 > | USB 接口模式切换器 (wifi-stick-usb-switcher) | <https://aka.lovemilk.top/github/wifi-stick-usb-switcher/commit/23cb64f8716caa52425e18b2c89b454460a0557f> / <https://aka.lovemilk.top/github/wifi-stick-usb-switcher/releases/tag/rolling-23cb64f> |
 
 ## 安装
@@ -38,7 +38,7 @@ fastboot devices
 可以成功看到有 Fastboot 设备连接
 
 > 对于 Windows 操作系统, 需要手动安装 Fastboot 驱动. 也可以直接使用图形化刷机工具 [刷机匣](https://www.bilibili.com/video/BV1HMpgzMEpM/)  
-> 刷机匣需要使用 `-a` 版本, 该版本才有 *fastboot* 选项卡
+> 刷机匣需要使用 `-a` 版本, 该版本才有 _fastboot_ 选项卡
 
 若无法进入 Fastboot, 请参阅 [See Also, 可以进入管理后台但无法进入 Fastboot](#see-also-可以进入管理后台但无法进入-fastboot)
 
@@ -81,6 +81,7 @@ DeviceClass - [LIB]: Couldn't get device configuration.
 #### 也可使用更简便的方法: [使用特制的 boot 分区进入 Fastboot](#使用特制的-boot-分区进入-fastboot)
 
 #### 1. 提取或挂载 system 分区
+
 对于已有全盘备份的 `.bin` 文件 (使用 eld 或 miko service tool 等工具导出的文件) 的用户, 可以直接从备份中提取 `system.img`
 
 > [!WARNING]
@@ -91,12 +92,14 @@ DeviceClass - [LIB]: Couldn't get device configuration.
 例如, 我们可以使用如下命令获取 system 分区的起始位置
 
 对于 Linux
+
 ```sh title="Linux"
 parted /path/to/example.bin unit s print
 ```
-> 由于 `.bin` 文件没有末尾 GPT 分区表备份, parted 会在打开时显示 *出现文件结尾于读取* 或类似提示, 全部忽略即可
-> 
-> 显示类似 *错误: 备份 GPT 表损坏，但主表似乎是正确的，所以使用主表。* 选择确认
+
+> 由于 `.bin` 文件没有末尾 GPT 分区表备份, parted 会在打开时显示 _出现文件结尾于读取_ 或类似提示, 全部忽略即可
+>
+> 显示类似 _错误: 备份 GPT 表损坏，但主表似乎是正确的，所以使用主表。_ 选择确认
 
 输出类似
 
@@ -138,6 +141,7 @@ parted /path/to/example.bin unit s print
 ```
 
 对于 Windows, 请 [下载并安装 GPT Disk](https://sourceforge.net/projects/gptfdisk/) 并保证 `gdisk32.exe` 或 `gdisk64.exe` 可被执行, 后运行如下命令
+
 ```powershell title="Windows"
 gdisk64.exe -l /path/to/example.bin
 ```
@@ -319,9 +323,10 @@ persist.sys.usb.config=mtp,adb
 
 > [!TIP]
 > 如果要启用带有 root 权限的 ADB, 请再添加如下行
+>
 > ```ini
 > # /build.prop
-> 
+>
 > # Enable root for ADB
 > ro.debuggable=1
 > ```
@@ -356,6 +361,12 @@ sudo edl w system system.img --loader=MSM8916.elf
 adb reboot bootloader
 ```
 
+> 对于已经刷入 Linux 的设备, 要重启至 Fastboot, 请在设备上执行
+>
+> ```sh
+> sudo reboot bootloader
+> ```
+
 ### 刷机
 
 #### 下载刷机包
@@ -387,15 +398,17 @@ RNDIS 设备连接方式参见 [连接 RNDIS 设备](#连接-rndis-设备)
 > 部分二改的刷机包可能没有修改脚本内说明的 IP 地址, 可以通过查看自动获取到的 IP 地址, 然后尝试连接该 IP 的常见网关地址 (`.1` 或 `.254`)
 >
 > 大部分固件默认启用了 USB 融合模式, 会同时提供一个 RNDIS 设备和一个 ADB 设备, 一般情况下可以直接使用 `adb shell`连接终端
-> 
+>
 > 若要使用 `adb shell` 连接终端, 强烈建议在 Shell 内 `export TERM=xterm-256color` 以便运行 TUI 程序
 
 ### 救砖
 
 #### 使用特制的 boot 分区进入 Fastboot
+
 一些刷机包内会存在 `aboot.bin` 类似文件, 这是特殊制作的 boot 分区镜像, 可以使设备重启直接进入 Fastboot
 
 在刷机脚本中一般可以从如下特征识别
+
 ```bat
 fastboot erase boot
 @REM 刷写了 boot 直接重启
@@ -409,21 +422,25 @@ fastboot oem dump fsc && fastboot get_staged fsc.bin
 我们直接使用 9008 将 `aboot.bin` 刷写入 boot 分区, 并重启设备即可进入 fastboot
 
 #### 恢复全盘镜像
+
 如果你的 Wifi Stick 已经无法进入 Fastboot, 可以找到 **完全相同的设备** 的全盘备份或部分分区备份, 按需输入对应分区
 
 若要刷写对应分区, 请使用
+
 ```sh
 sudo edl w <partition> <image> --loader MSM8916.elf
 ```
 
 若要使用 edl 刷写全盘备份的 `.bin` 文件, 请使用
+
 ```sh
 sudo edl wf /path/to/example.bin --loader MSM8916.elf
 ```
 
 ## 初始配置
 
-### *[重要]* (重新)生成 SSH Host Key
+### _[重要]_ (重新)生成 SSH Host Key
+
 由于一些配置和实现问题, 刷机包直接刷入的 Armbian11 系统内已经包含了系统的 SSH Host Key, 导致 (至少) 全部的同一刷机包设备均会使用相同的 SSH Host Key 造成私钥泄露, 存在 MITM (中间人攻击) 的可能性
 
 > 亦可能即使使用不同刷机包的设备使用相同的 SSH Host Key
@@ -437,13 +454,15 @@ sudo systemctl restart ssh
 ```
 
 > 如果已有 SSH 客户端连接过该设备, 更换 SSH Host Key 会导致服务端 Key 变更导致客户端不再信任. 请使用
+>
 > ```sh
 > ssh-keygen -R <IP/domain>
 > ```
 
-### *[重要]* 修复 [CVE-2026-114406](#cve-2026-114406)
+### _[重要]_ 修复 [CVE-2026-114406](#cve-2026-114406)
 
 ### Wifi Stick 使用基带 (蜂窝网络/移动数据)
+
 参见 [Wifi Stick 修复基带驱动](#wifi-stick-修复基带驱动)
 
 ### 连接 WI-FI
@@ -573,11 +592,13 @@ sudo systemctl disable --now mobian-setup-usb-network.service
 解压并将 `cli` 保存为 `/usr/local/bin/usb-switcher`
 
 授予可执行权限
+
 ```sh
 sudo chmod +x /usr/local/bin/usb-switcher
 ```
 
 安装依赖
+
 ```sh
 sudo apt install dnsmasq udhcpc iproute2
 ```
@@ -587,10 +608,13 @@ sudo apt install dnsmasq udhcpc iproute2
 > 来自 <https://aka.lovemilk.top/github/wifi-stick-usb-switcher/raw/main/scripts/test.sh.example>
 
 在
+
 ```path
 /usr/local/lib/usb-switcher/start.sh
 ```
+
 写入如下内容, 按需修改必要参数
+
 > [!NOTE]
 > 目前的实现需要保证至少提供 **2** 个 LED
 
@@ -603,10 +627,10 @@ exec /usr/local/bin/usb-switcher daemon --devnode /dev/input/event0 --led /sys/c
 ```
 
 授予可执行权限
+
 ```sh
 sudo chmod +x /usr/local/lib/usb-switcher/start.sh
 ```
-
 
 创建服务
 
@@ -655,12 +679,14 @@ WantedBy=multi-user.target
 ```
 
 重载并启用服务
+
 ```sh
 sudo systemctl daemon-reload
 sudo systemctl enable --now wifi-stick-usb-switcher.service
 ```
 
 #### 使用方法
+
 在默认情况下 USB Gadget 为 RNDIS 模式, 按下按钮切换为 ADB 模式, 再次按钮轮回 RNDIS 模式 (目前只有 **2** 个主要模式, 每个主要模式可能会有若干子模式)
 
 在初始化时会依次亮起每个 LED, 首个传入的 LED 亮起为 RNDIS 模式, 第二个传入的 LED 亮起为 ADB 模式
@@ -668,6 +694,7 @@ sudo systemctl enable --now wifi-stick-usb-switcher.service
 在切换中的状态为对应模式 LED 闪烁, 切换成功为对应 LED 常亮
 
 要获取更多参数, 请运行
+
 ```sh
 /usr/local/bin/usb-switcher daemon --help
 ```
@@ -707,6 +734,7 @@ sudo chmod 750 -R /www/files
 ```
 
 #### 配置 dufs
+
 1. 在 [sigoden/dufs | GiGitHub Releasest](https://github.com/sigoden/dufs/releases/latest) 下载对应架构的 ELF, 并解压至
 
 ```path
@@ -716,10 +744,13 @@ sudo chmod 750 -R /www/files
 2. 配置启动脚本
 
 在
+
 ```path
 /usr/local/lib/dufs/start.sh
 ```
+
 写入如下内容, 按需修改必要参数 (默认端口 5000)
+
 ```sh
 #!/usr/bin/env bash
 
@@ -729,6 +760,7 @@ set -euo pipefail
 ```
 
 授予可执行权限
+
 ```sh
 sudo chmod +x /usr/local/lib/dufs/start.sh
 ```
@@ -754,6 +786,7 @@ WantedBy=multi-user.target
 ```
 
 重载并启用服务
+
 ```sh
 sudo systemctl daemon-reload
 sudo systemctl enable --now dufs.service
@@ -777,20 +810,21 @@ sudo apt install caddy
 
 > [!NOTE]
 > 对于旧版 `apt`, 须要将如下命令的输出手动追加到
+>
 > ```path
 > /etc/apt/sources.list
 > ```
-> 
+>
 > ```sh
 > curl -1sLf > 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt'
 > ```
-> 
+>
 > 后运行
+>
 > ```sh
 > sudo apt update
 > sudo apt install caddy
 > ```
-
 
 2. 启用 Caddy 服务
 
@@ -801,6 +835,7 @@ sudo systemctl edit caddy.service
 ```
 
 在上方注释下
+
 ```ini
 ### Editing /etc/systemd/system/caddy.service.d/override.conf
 ### Anything between here and the comment below will become the new contents of the file
@@ -818,6 +853,7 @@ After=network.wants
 以清空 `Requires` 并将 `After` 替换为 `network.wants`
 
 重载并启动
+
 ```sh
 sudo systemctl daemon-reload
 sudo systemctl enable --now caddy.service
@@ -860,9 +896,9 @@ sudo systemctl enable --now caddy.service
 
 > [!WARNING]
 > 动态生成 TLS 证书仅限受信任环境, 无校验情况下任意域名均可作为合法的 TLS 目标 Host
-> 
+>
 > 要在非可信环境下动态生成 TLS 证书, 请配置 **TLS 签发名称质询服务**, 或者
-> 
+>
 > ```Caddyfile
 > {  # 全局配置
 >   on_demand_tls {
@@ -870,15 +906,15 @@ sudo systemctl enable --now caddy.service
 >   }
 > }
 > ```
-> 
+>
 > Caddy 会请求 `<URI>?domain=<domain>`, 并在 API 返回非 200 时拒绝生成 TLS 证书
-> 
+>
 > 完整实现与配置请参阅 [Caddy 动态 TLS 签发名称质询服务](#caddy-动态-tls-签发名称质询服务)
-> 
+>
 > 若您安装了 USB 接口模式切换器 `Commit: da38ca076defb826f46ad7e2c43b59d9c7c15ca8` 或更新版本 ([commit](https://aka.lovemilk.top/github/wifi-stick-usb-switcher/commit/da38ca076defb826f46ad7e2c43b59d9c7c15ca8) | [release](https://aka.lovemilk.top/github/wifi-stick-usb-switcher/releases/tag/rolling-da38ca0) ), 可以直接提供 `--tls-service` 参数以在默认 `http://127.0.0.1:50996/ask` 上开启 TLS 域名质询服务. 该服务仅在 RNDIS 模式且请求 Domain 与 RNDIS 网卡 IP 相符合时返回 200, 否则一律返回 403
-> 
+>
 > 若您需要通过 IP 地址进行 HTTPS 访问, 由于 Caddy 默认证书签发流程不会为 IP 地址提供合法的 SNI, 我们可以将 `http://127.0.0.1:50996/generate` 作为 Caddy TLS `get_certificate` 接口使用, 并为 USB 接口模式切换器 提供 `--tls-root-key` 与 `--tls-root-cert` 为您根私钥与根证书路径
-> 
+>
 > ```Caddyfile
 > tls {
 >   get_certificate http "http://127.0.0.1:50996/generate"
@@ -894,7 +930,6 @@ sudo systemctl reload caddy.service
 ---
 
 至此, 你的 Wifi Stick 就可以作为一个随身 U 盘使用了 :\)
-
 
 ### [可选] 配置 Webshell
 
@@ -942,6 +977,7 @@ WantedBy=multi-user.target
 ```
 
 重载并启用服务
+
 ```sh
 systemctl daemon-reload
 systemctl enable --now ttyd.service
@@ -978,7 +1014,6 @@ systemctl enable --now ttyd.service
 sudo systemctl reload caddy.service
 ```
 
-
 ## 其他配置 / See Also
 
 ### 连接 RNDIS 设备
@@ -987,7 +1022,7 @@ sudo systemctl reload caddy.service
 
 将 Wifi Stick 插入 Windows 设备的 USB 接口
 
-部分固件可以直接被识别为 RNDIS 设备. 在未配置 USB 模式切换情况下, 若固件使用了融合接口, 使 Wifi Stick 同时提供了 RNDIS 设备和 ADB 设备,  应该可以在 Windows 侧看到一个驱动未安装 (代码: 28) 的 RNDIS 设备 (位于 *其他设备* 类别)
+部分固件可以直接被识别为 RNDIS 设备. 在未配置 USB 模式切换情况下, 若固件使用了融合接口, 使 Wifi Stick 同时提供了 RNDIS 设备和 ADB 设备, 应该可以在 Windows 侧看到一个驱动未安装 (代码: 28) 的 RNDIS 设备 (位于 _其他设备_ 类别)
 
 双击该设备, 单击 "更新驱动程序" > "浏览我的电脑以查找驱动程序" > "让我从计算机的可用驱动程序列表中选取" > 在 "常见硬件类型" 内选择 "网路适配器" > 厂商选择 "Microsoft", 型号选择最下面的 "远程 NDIS 兼容设备" (Windows 7 操作系统厂商选择 "Microsoft Corporation", 型号选择 "Remote NDIS Compatible Device") > "下一页" > "是" (强制安装驱动程序)
 
@@ -1024,12 +1059,16 @@ ip a
 
 > 下文的 `enp0s20f0u8` 均指代网卡名称
 
-激活连接: 对于 NetworkManger 用户, 可以运行如下命令, 以保证当前互联网连接不会被替换, 同时连接两(多)个以太网卡
+激活连接: 对于 NetworkManger 用户, 可以运行如下命令, 以保证当前互联网连接不会被替换, 同时连接两 (多) 个以太网卡
 
 ```sh
-export REGULAR_DEVNAME=<regular-device>
-export WIFISTICK_DEVNAME=enp0s20f0u8
-export WIFISTICK_CONNECTION=wifi-stick
+REGULAR_DEVNAME=<regular-device>
+WIFISTICK_DEVNAME=enp0s20f0u8
+WIFISTICK_CONNECTION=wifi-stick
+```
+
+```sh
+set -eu
 
 # 在不存在时创建设备 `WIFISTICK_CONNECTION`
 if ! nmcli connection show "$WIFISTICK_CONNECTION" >/dev/null 2>&1; then
@@ -1040,13 +1079,16 @@ fi
 nmcli connection modify "$WIFISTICK_CONNECTION" \
     ifname "$WIFISTICK_DEVNAME" \
     ipv4.route-metric 200 \
-    ipv6.route-metric 200
+    ipv6.route-metric 200 \
+    ipv6.method ignore
 
 # 设定当前互联网连接网卡设备至最高优先级
 nmcli connection modify "$(nmcli -g GENERAL.CONNECTION device show "$REGULAR_DEVNAME")" ipv4.route-metric 0 ipv6.route-metric 0
 
 # 启动 `WIFISTICK_CONNECTION`
 nmcli connection up "$WIFISTICK_CONNECTION"
+
+set +eu
 ```
 
 > `ipv4.route-metric` / `ipv6.route-metric` 是 IPv4 / IPv6 流量权重, 其值越小代表 NetworkManager 更乐意将网路流量使用该连接传输
@@ -1072,12 +1114,12 @@ nmcli connection up "$WIFISTICK_CONNECTION"
 > [!NOTE]
 > 若要使 Wifi Stick 可以使用主机网路作为出口, 请参阅 [配置 RNDIS 模式下, Wifi Stick 使用主机网路出口](#配置-rndis-模式下-wifi-stick-使用主机网路出口)
 
-
 ### 配置 RNDIS 模式下, Wifi Stick 使用主机网路出口
 
 将 Wifi Stick 插入 Windows 设备的 USB 接口
 
 #### Windows 配置
+
 1. 打开当前网路出口的网卡连接
 2. 右键网卡 > "属性"
 3. 转到属性面板的 "共享" 选项卡
@@ -1087,10 +1129,110 @@ nmcli connection up "$WIFISTICK_CONNECTION"
 操作会开启 Windows ICS (Internet Connection Sharing), 从而使 Wifi Stick 可以访问宿主机网络出口
 
 此时 Windows 会将 RNDIS 虚拟网卡 IP 强制修改为 `192.168.137.1` 并将子网掩码修改为 `255.255.255.0`
+
 > 或是 `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters` 指定的 `ScopeAddress` IP 与 `DhcpSubnetMask` 掩码 (`x.x.x.x` 格式的字符串 `REG_SZ`)
 
-<!-- ### Linux 设备
-TODO -->
+### Linux 设备
+
+对于 Linux 和 macOS 等 \*nux 操作系统, 请将 Wifi Stick 插入 USB 接口, 后列出网卡及其 IP 地址
+
+> 如下命令可能仅适用于现代 Linux 操作系统, macOS 请自行查找解决方法 ~~其实是我没钱买 mac~~
+
+```sh
+ip a
+```
+
+应该可以看到类似如下的设备
+
+```log
+6: enp0s20f0u8: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN group default qlen 1000
+    link/ether 22:39:e2:ef:40:d0 brd ff:ff:ff:ff:ff:ff
+    altname enx2239e2ef40d0
+```
+
+> 下文的 `enp0s20f0u8` 均指代网卡名称
+
+激活连接: 对于 NetworkManger 用户, 可以运行如下命令, 在 Wifi Stick 网卡设备上运行 DNS 与 DHCP 服务端, 并转发其流量至主要网络出口 (网络共享)
+
+```sh
+REGULAR_DEVNAME=<regular-device>
+WIFISTICK_DEVNAME=enp0s20f0u8
+WIFISTICK_CONNECTION=wifi-stick
+WIFISTICK_IPADDR="192.168.137.1/24"
+```
+
+```sh
+set -eu
+
+# 在不存在时创建设备 `WIFISTICK_CONNECTION`
+if ! nmcli connection show "$WIFISTICK_CONNECTION" >/dev/null 2>&1; then
+    nmcli connection add type ethernet con-name "$WIFISTICK_CONNECTION" ifname "$WIFISTICK_DEVNAME"
+fi
+
+# 降低 `WIFISTICK_CONNECTION` 设备的优先级, 同时配置网络共享
+nmcli connection modify "$WIFISTICK_CONNECTION" \
+    ifname "$WIFISTICK_DEVNAME" \
+    ipv4.route-metric 200 \
+    ipv6.route-metric 200 \
+    ipv4.method shared  \
+    ipv4.addresses "$WIFISTICK_IPADDR" \
+    ipv6.method ignore
+
+# 设定当前互联网连接网卡设备至最高优先级
+nmcli connection modify "$(nmcli -g GENERAL.CONNECTION device show "$REGULAR_DEVNAME")" ipv4.route-metric 0 ipv6.route-metric 0
+
+# 启动 `WIFISTICK_CONNECTION`
+nmcli connection up "$WIFISTICK_CONNECTION"
+
+set +eu
+```
+
+> `ipv4.route-metric` / `ipv6.route-metric` 是 IPv4 / IPv6 流量权重, 其值越小代表 NetworkManager 更乐意将网路流量使用该连接传输
+>
+> `regular-device` 为当前互联网连接网卡设备名, 或者也可以直接将 `$(nmcli -g GENERAL.CONNECTION device show "$REGULAR_DEVNAME")` 替换为实际连接名称, 如 `有线连接 1`
+
+> [!TIP]
+> 对于已经使用 [连接 RNDIS 设备 > 连接 Linux/Unix 设备](#连接-linuxunix-设备) 配置完成的用户, 可以使用如下命令修改配置
+>
+> ```sh
+> WIFISTICK_CONNECTION=wifi-stick
+> WIFISTICK_IPADDR="192.168.137.1/24"
+> ```
+>
+> ```sh
+> nmcli connection modify "$WIFISTICK_CONNECTION" \
+>   ifname "$WIFISTICK_DEVNAME" \
+>   ipv4.route-metric 200 \
+>   ipv6.route-metric 200 \
+>   ipv4.method shared  \
+>   ipv4.addresses "$WIFISTICK_IPADDR" \
+>   ipv6.method ignore
+> ```
+
+> [!WARN]
+> 如果您的设备开启了防火墙, 请允许 Wifi Stick 访问当前设备的 DHCP 与 DNS  
+> 对于 UFW 用户, 请运行
+>
+> ```sh
+> # DHCP
+> sudo ufw allow from 192.168.137.0/24 to any port 67:68 proto udp comment "Wifi Stick DHCP"
+> # DNS
+> sudo ufw allow from 192.168.137.0/24 to any port 53 comment "Wifi Stick DNS"
+> ```
+
+最后, 再次使用列出网卡及其 IP 地址的命令, 应该已经可以获取到 IP 地址了
+
+```sh
+> ip a
+
+6: enp0s20f0u8: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1400 qdisc fq_codel state UNKNOWN group default qlen 1000
+    link/ether 22:39:e2:ef:40:d0 brd ff:ff:ff:ff:ff:ff
+    altname enx2239e2ef40d0
+    inet 10.22.33.91/24 brd 10.22.33.255 scope global dynamic noprefixroute enp0s20f0u8
+       valid_lft 3538sec preferred_lft 3538sec
+    inet6 fe80::c29d:e98d:c3cc:6067/64 scope link noprefixroute
+       valid_lft forever preferred_lft forever
+```
 
 ---
 
@@ -1113,15 +1255,14 @@ RNDIS 从模式会自动从 RNDIS 虚拟网卡的 DHCP 包中获取上游分配�
 
 当 **当子网掩码 >= `/30` 时, RNDIS 会强制回退到 RNDIS 主模式**以免 IP 无法分配导致无法访问 Wifi Stick
 
-
 ### 替换 Linux 内核以使用微软规范 RNDIS 设备枚举
 
 为解决 Windows 7 操作系统下使用 ICS 诱发驱动崩溃, 我们需要将 Linux 内核的 RNDIS 设备枚举修改为微软标准
 
-| | 接口 class/sub/proto | Windows 匹配 | 使用者 |
-| :-: | :-: | :-: | :-: |
-|  写法 A / 微软规范 |  0xE0 / 01 / 03 (Wireless/RF/RNDIS) | 系统老 INF USB\Class_E0&SubClass_01&Prot_03 -> usb8023 | Android 手机 |
-| 写法 B / ACM 伪装 | 0x02 / 02 / 0xFF (CDC-ACM vendor) | 无系统 INF 匹配, 仅使用 MS OS compat | Linux Rndis Usb Gadget Function (`f_rndis`) |
+|                   |        接口 class/sub/proto        |                      Windows 匹配                      |                   使用者                    |
+| :---------------: | :--------------------------------: | :----------------------------------------------------: | :-----------------------------------------: |
+| 写法 A / 微软规范 | 0xE0 / 01 / 03 (Wireless/RF/RNDIS) | 系统老 INF USB\Class_E0&SubClass_01&Prot_03 -> usb8023 |                Android 手机                 |
+| 写法 B / ACM 伪装 | 0x02 / 02 / 0xFF (CDC-ACM vendor)  |          无系统 INF 匹配, 仅使用 MS OS compat          | Linux Rndis Usb Gadget Function (`f_rndis`) |
 
 > 参考 <https://170721.xyz/shizuku/065919.html> / <https://www.kancloud.cn/handsomehacker/openstick/2637565>
 
@@ -1150,9 +1291,9 @@ index ee95e8f5f..d23eca221 100644
 +	.bInterfaceProtocol =	3,
  	/* .iInterface = DYNAMIC */
  };
- 
+
 @@ -176,9 +182,9 @@ rndis_iad_descriptor = {
- 
+
  	.bFirstInterface =	0, /* XXX, hardcoded */
  	.bInterfaceCount = 	2,	// control + data
 -	.bFunctionClass =	USB_CLASS_COMM,
@@ -1172,10 +1313,11 @@ index ee95e8f5f..d23eca221 100644
 并在安装完成后将接 [口模式切换工具](#配置-usb-接口模式) 更新至 `Commit: 69d73774b1801b99487c135fb61e746deb05ec2b` ([commit](https://aka.lovemilk.top/github/wifi-stick-usb-switcher/commit/69d73774b1801b99487c135fb61e746deb05ec2b) | [release](https://aka.lovemilk.top/github/wifi-stick-usb-switcher/releases/tag/rolling-69d7377)) 或更新版本
 
 ### Wifi Stick 修复基带驱动
+
 按照 [提取或挂载 system 分区](#1-提取或挂载-system-分区) 或其他方法提取出 modem 分区, 并将分区内的文件全部内容复制至 Wifi Stick 的 `/lib/firmware`
 
-
 例如 **在 Wifi Stick 上** 运行
+
 ```sh
 sudo cp –v <mount>/image/modem* mba.* /lib/firmware
 ```
@@ -1184,9 +1326,11 @@ sudo cp –v <mount>/image/modem* mba.* /lib/firmware
 
 > [!TIP]
 > 对于 9008 模式, 使用
+>
 > ```sh
 > sudo edl r modem modem.img
 > ```
+>
 > 即可提取 modem 分区
 
 ---
@@ -1198,21 +1342,77 @@ sudo mmcli -m 0
 ```
 
 ### 更新或替换 Linux 内核
+
 在部分情况下, 默认编译的内核可能无法满足我们的需求, 或存在兼容性问题 (例如按钮无法正常工作)
 
 为此, 我们需要更新或替换 Linux 内核以满足自定义需求
 
 要使用新的 Linux 内核, 我们需要同时更新 `linux-image` 与 `linux-headers` 软件包, 并刷写实际存储有内核本体的 boot 分区
 
-对于 `ufi001c` 的同一刷机包设备, 可以使用 *修复过的 boot.img* (deb 包大部分情况下可不更新): **ufi001c-boot.img** ([当前网站](/static/ufi001c-boot.img) / [GitHub Release](https://aka.lovemilk.top/github/notes/releases/tag/ufi001c-boot)) 并直接刷入即可
+`linux-image` 软件包提供了经过 GZ (或配置的压缩方式) 压缩的 Linux 启动内核, 位于 `/boot/vmlinuz-$(uname -r)`
 
-> 如果您的设备内核编译配置与我们的配置不一样, 请在源系统内先安装 `linux-image` 和 `linux-headers` 两个 deb 包后再刷入 boot 分区
-> 
+对于 `ufi001c` 的同一刷机包设备, 可以使用 _修复过的 boot.img_ (deb 包大部分情况下可不更新): **ufi001c-boot.img** ([当前网站](/static/ufi001c-boot.img) / [GitHub Release](https://aka.lovemilk.top/github/notes/releases/tag/ufi001c-boot)) 并直接[刷入](#刷写-boot-镜像)即可
+
+> 如果您的设备内核编译配置与我们的配置不一样, 请在源系统内先安装 `linux-image` 和 `linux-headers` 两个 deb 包后再[刷入 boot 分区](#刷写-boot-镜像)
+>
 > deb 包可以在构建 Artifacts 的 `deb-packages-<hash>` 下载
-> 
+>
 > ```sh
 > sudo dpkg -i linux-*.deb
 > ```
+
+#### 刷写 Boot 镜像
+
+要刷写 Boot 镜像, 可以在 Fastboot 模式下使用 `fastboot` 工具或在 Linux 操作系统内直接刷入 Emmc 分区
+
+##### 使用 Fastboot 模式
+
+[进入 Fastboot](#进入-fastboot) 后, 使用命令
+
+```sh
+fastboot flash boot /path/to/img
+```
+
+##### 直接刷入 Emmc 分区
+
+找到 Boot 分区. Android 的 Boot 分区的前 8 Byte 是特殊的魔术头 `ANDROID!`, 我们可以通过此信息找到当前的 Boot 分区. 如下是一个可行的脚本, 请使用 **Root** 权限运行
+
+```bash
+# find_boot.sh
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+BOOT_MAGIC="ANDROID!"
+BOOT_MAGIC_LENGTH=$(LC_ALL=C; echo "${#BOOT_MAGIC}")
+
+mapfile -t partitions < <(lsblk -lpno NAME,TYPE | awk '$2=="part" {print $1}')
+
+for part in "${partitions[@]}"; do
+    if cmp -s -n "$BOOT_MAGIC_LENGTH" <(printf '%s' "$BOOT_MAGIC") "$part"; then
+        echo "$part"
+    fi
+done
+```
+
+脚本运行后, 应当输出诸如 `/dev/mmcblk0p12` 的唯一分区块设备路径
+
+若未输出路径请[使用 Fastoobt 模式刷入](#使用-fastboot-模式); 若输出多个路径, 可以使用 `lsblk -d -n -o SIZE` (添加 `-b` 参数可输出字节数) 获取分区大小后, [进入 Fastboot ](#进入-fastboot)使用 `fastboot getvar partition-size:boot` 确认 Boot 分区大小二次确认
+
+将 Boot 分区镜像传入 Wifi Stick (下以 `boot.img` 代指), `/dev/path-to-partition` 代表 Boot 分区, 并运行如下命令
+
+```sh
+BOOT_IMAGE="boot.img"
+PARTITION="/dev/path-to-partition"
+
+BOOT_IMG_SIZE=$(stat -c %s "$BOOT_IMAGE")
+
+dd if="$BOOT_IMAGE" of="$PARTITION" bs=4M conv=fsync status=progress
+sha256sum "$BOOT_IMAGE"
+head -c "$BOOT_IMG_SIZE" "$PARTITION" | sha256sum
+```
+
+并确保输出的两个 SHA-256 完全一致
 
 #### 修复按钮无法工作
 
@@ -1379,6 +1579,7 @@ sudo localepurge
 ```
 
 ### Systemd 与 screen 配合运作
+
 一些游戏服务端需要接收 stdin 输入服务端命令, 但使用 Systemd 运行的 Service 不能交互式传入 stdin
 
 为解决该问题, 我们可以使用 Systemd 运行 Screen
@@ -1415,6 +1616,7 @@ WantedBy=multi-user.target
 ```
 
 ### 部分情况下在 Windows 上显示 RNDIS 设备但是代码 28
+
 一些情况下, USB 可能因为缺少或存在无法识别/类型错误的 [Microsoft OS descriptors for USB devices](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/microsoft-defined-usb-descriptors) 导致显示设备异常 (如代码 28), 部分老旧的 Windows 甚至会在 [手动指定设备驱动](#连接-windows-设备) 后关闭对话框时重启 Windows, 导致在部分被设置有开机还原系统 (如冰点还原) 上使用不便
 
 为解决此问题, 我们可以在指定驱动后不关闭 RNDIS 配置窗口, 知道需要关机或重启时直接进行电源操作
@@ -1432,6 +1634,7 @@ WantedBy=multi-user.target
 TODO -->
 
 ### Caddy 无法在 Windows 7 运行
+
 > <https://github.com/caddyserver/caddy/issues/3076>
 
 安装旧版本 (不高于 Caddy v2.7.0) 的 Caddy 即可
@@ -1439,9 +1642,10 @@ TODO -->
 [v2.7.0 / caddyserver/caddy | GitHub Release](https://github.com/caddyserver/caddy/releases/tag/v2.7.0)
 
 ### Caddy 动态 TLS 签发名称质询服务
+
 为了保证 Caddy 动态生成的 TLS 证书为合法的 Host, 我们需要配置 **TLS 签发名称质询服务**
 
-一个简单的 Go 实现 *仅限私有 IP* 参见 [tools/caddy-tls-ask/main.go | wifi-stick-usb-switcher.go](https://aka.lovemilk.top/github/wifi-stick-usb-switcher/blob/main/tools/caddy-tls-ask/main.go)
+一个简单的 Go 实现 _仅限私有 IP_ 参见 [tools/caddy-tls-ask/main.go | wifi-stick-usb-switcher.go](https://aka.lovemilk.top/github/wifi-stick-usb-switcher/blob/main/tools/caddy-tls-ask/main.go)
 
 ```Caddyfile
 {  # 全局配置
@@ -1452,6 +1656,7 @@ TODO -->
 ```
 
 创建服务
+
 ```path
 /etc/systemd/system/caddy-tls-ask.service
 ```
@@ -1494,6 +1699,7 @@ WantedBy=multi-user.target
 ```
 
 重载并启用服务
+
 ```sh
 sudo systemctl daemon-reload
 sudo systemctl enable --now caddy-tls-ask.service
@@ -1510,6 +1716,7 @@ sudo systemctl reload caddy.service
 ## CVE 与漏洞修复
 
 ### CVE-2026-114406
+
 > <https://emudhra.we-have-a-problem.com/>
 
 为修复该漏洞, 我们须取消信任被泄漏的 CA
@@ -1517,6 +1724,7 @@ sudo systemctl reload caddy.service
 最佳做法是将 Debian 的 `ca-certificates` 包更新至如下版本之一或更高版本: 20250419~deb12u2, 20250419+deb13u1, 20260816+nmu1
 
 若您的 Debian 版本过低且无法升级, 可以使用如下命令通过配置项屏蔽信任
+
 ```sh
 sed -i \
   -e 's|^mozilla/emSign_ECC_Root_CA_-_G3.crt|!&|' \
