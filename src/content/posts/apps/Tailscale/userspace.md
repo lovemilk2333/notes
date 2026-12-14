@@ -65,24 +65,74 @@ sudo systemctl -M <user>@ --user enable --now tailscaled
 
 > [!NOTE]
 > 可以设置终端 alias 以便直接使用 userspace 的 tailscale cli
+>
 > ```sh
 > alias tailscale-user='tailscale --socket="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/tailscale/tailscaled.sock"'
 > ```
->  
+>
 > 或者将 wrapper 写入本地 bin
+>
 > ```sh
 > LOCAL_TAILSCALE="${HOME}/.local/bin/tailscale"
-> 
+>
 > mkdir -p "$(dirname "${LOCAL_TAILSCALE}")"
 > cat <<'EOF' >"${LOCAL_TAILSCALE}"
 > #!/usr/bin/env sh
-> 
+>
 > exec /usr/bin/tailscale --socket="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/tailscale/tailscaled.sock" "$@"
 > EOF
 > chmod +x "${LOCAL_TAILSCALE}"
 > ```
->   
+>
 > 可选的, 要是后者脚本运行后仍旧就为全局的 tailscale cli (可使用 `which tailscale` 查看) 请运行
+>
 > ```sh
 > rehash
 > ```
+
+## See Also
+
+### 配置 SSH
+
+由于我们在 userspace 运行 tailscale, 直接使用 `ssh <user>@<tailscale-host>` 无法正确的将流量提供至 tailscale cli
+
+我们可以对 SSH 进行配置, 使流量通过 tailscale cli 转发
+
+在
+
+```path
+~/.ssh/config
+```
+
+写入
+
+```ssh-config
+Host *.ts.net *.ts.net. 100.*
+    ProxyCommand tailscale nc %h %p
+```
+
+> 也可添加自定义 Host, 例如 `cdn-* self-hosted-??`
+
+### 强制启用 Derp
+
+我们可以设定环境变量 `TS_DEBUG_ALWAYS_USE_DERP=true` 以强制启用 Derp 连接, 禁用直连
+
+运行如下命令编辑 Systemd Unit 覆写文件
+
+```sh
+systemctl --user edit tailscaled.service
+```
+
+并在上方写入
+
+```ini
+[Service]
+Environment="TS_DEBUG_ALWAYS_USE_DERP=true"
+```
+
+重载并重载服务
+
+```sh
+systemctl --user daemon-reload
+systemctl --user reload tailscaled.service
+```
